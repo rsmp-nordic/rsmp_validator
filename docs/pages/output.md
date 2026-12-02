@@ -21,6 +21,21 @@ IDs include the file, enclosing descriptions and test name. Repeated sibling nam
 An absent ID means the report supplies no outcome for that test. Older reports omit `test_outcomes` entirely.
 Use `test_outcomes` to count individual tests by outcome. The existing `summary` fields follow Sus's aggregate counts, which can include a skipped example in both `passed_count` and `skipped_count`.
 
+### Plain RSMP traffic
+
+Each report includes a `traffic` object with `received` and `sent` totals from the validator’s perspective.
+Counting starts with the initial connection check and continues through teardown, including reconnects, acknowledgements and watchdogs. Logging settings do not affect the counts. If startup aborts before the suite runs, the validator does not write a report.
+
+Each direction contains:
+
+| Field | Meaning |
+| --- | --- |
+| `messages` | Number of messages with an identifiable JSON `type`, including messages rejected by validation. |
+| `bytes` | Total bytes read or written by the plain RSMP protocol, including delimiters and unparseable input. |
+| `by_type` | Per-type `count`, `payload_bytes`, `min_payload_bytes` and `max_payload_bytes`, measured on the original JSON without its delimiter. |
+
+For the average payload size of a type, sum its `payload_bytes` across reports and divide by its summed `count`. Older reports omit `traffic`.
+
 ## RSMP Log output
 RSMP messages exchanged during testing can optionally be logged. Use the `--log` flag with the `rsmp-validator` executable to enable RSMP logging:
 
