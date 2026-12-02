@@ -60,6 +60,7 @@ module RSMP
         RSMP::Supervisor.new(
           supervisor_settings: supervisor_settings,
           logger: logger,
+          traffic_observer: @traffic,
           collect: options['collect']
         )
       end

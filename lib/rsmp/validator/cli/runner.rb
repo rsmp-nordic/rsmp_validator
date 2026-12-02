@@ -1,6 +1,7 @@
 require 'sus'
 require 'sus/config'
 require_relative '../compliance/report'
+require_relative '../compliance/traffic'
 require_relative 'tee_io'
 require_relative 'validator_overrides'
 
@@ -40,6 +41,7 @@ module RSMP
         config = validator_config_class.load
         config.log_to_stdout = @log_to_stdout
         config.log_path = @log_path
+        config.traffic = Compliance::Traffic.new if @report_json_path
 
         registry = config.registry
         return run_with_log_file(config, registry) if @log_path && config.verbose?
@@ -65,7 +67,7 @@ module RSMP
 
       def validator_config_class
         Class.new(Sus::Config) do
-          attr_accessor :log_to_stdout, :log_path, :log_file_io
+          attr_accessor :log_to_stdout, :log_path, :log_file_io, :traffic
 
           def self.path(root)
             path = File.join(root, 'config/validator.rb')
@@ -96,16 +98,17 @@ module RSMP
         ensure
           config.after_tests(assertions)
         end
-        write_report(assertions)
+        write_report(assertions, config.traffic)
         assertions.passed? ? 0 : 1
       end
 
-      def write_report(assertions)
+      def write_report(assertions, traffic)
         return unless @report_json_path
 
         RSMP::Validator::Compliance::Report.write(
           @report_json_path,
           assertions: assertions,
+          traffic: traffic.to_h,
           env: ENV,
           args: @paths,
           config: RSMP::Validator.config,

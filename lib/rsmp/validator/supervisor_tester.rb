@@ -44,6 +44,7 @@ module RSMP
         @site = klass.new(
           site_settings: site_settings,
           logger: logger,
+          traffic_observer: @traffic,
           collect: options['collect']
         )
       end
