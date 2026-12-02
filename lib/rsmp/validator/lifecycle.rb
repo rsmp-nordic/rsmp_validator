@@ -12,7 +12,8 @@ module RSMP
         load_auto_node_config
         setup_logging # reinitialize with config-specific settings
         build_auto_node
-        build_tester
+        traffic = sus_config.traffic if sus_config.respond_to?(:traffic)
+        build_tester(traffic)
       end
 
       # Determine the log stream based on sus config.

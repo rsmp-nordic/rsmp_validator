@@ -15,6 +15,7 @@ module RSMP
         COMPLIANCE_SCHEMA_VERSION = 1
 
         def initialize(assertions:, env: ENV, args: ARGV, generated_at: Time.now.utc, **options)
+          @traffic = options[:traffic]
           @assertions = assertions
           @args = args
           @generated_at = generated_at
@@ -44,8 +45,9 @@ module RSMP
             'matrix' => @metadata.matrix,
             'summary' => summary,
             'test_outcomes' => TestOutcomes.new(@assertions).to_h,
-            'failures' => failures
-          }
+            'failures' => failures,
+            'traffic' => @traffic
+          }.compact
         end
 
         private

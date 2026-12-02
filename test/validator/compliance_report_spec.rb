@@ -2,6 +2,7 @@ require 'json'
 require 'tmpdir'
 require 'sus'
 require_relative '../../lib/rsmp/validator/compliance/report'
+require_relative '../../lib/rsmp/validator/compliance/traffic'
 
 describe RSMP::Validator::Compliance::Report do
   def assertions_with_failure
@@ -35,9 +36,15 @@ describe RSMP::Validator::Compliance::Report do
     Dir.mktmpdir do |dir|
       path = File.join(dir, 'report.json')
       config = config_path(dir)
+      traffic = RSMP::Validator::Compliance::Traffic.new
+      traffic.observe(:sent, 'StatusRequest', 15, 16)
+      traffic.observe(:sent, 'StatusRequest', 11, 12)
+      traffic.observe(:sent, 'StatusRequest', 20, 21)
+      traffic.observe(:received, nil, 3, 4)
       RSMP::Validator::Compliance::Report.write(
         path,
         assertions: assertions_with_failure,
+        traffic: traffic.to_h,
         env: {
           'GITHUB_WORKFLOW' => 'Cross RS4S',
           'GITHUB_WORKFLOW_REF' => 'rsmp-nordic/rsmp_validator/.github/workflows/cross_rs4s.yaml@refs/heads/main',
@@ -65,6 +72,16 @@ describe RSMP::Validator::Compliance::Report do
       expect(report['summary']['status']).to be == 'failed'
       expect(report['summary']['failed_count']).to be == 1
       expect(report['failures'].length).to be == 1
+      expect(report['traffic']).to be == {
+        'sent' => {
+          'messages' => 3, 'bytes' => 49, 'by_type' => {
+            'StatusRequest' => {
+              'count' => 3, 'payload_bytes' => 46, 'min_payload_bytes' => 11, 'max_payload_bytes' => 20
+            }
+          }
+        },
+        'received' => { 'messages' => 0, 'bytes' => 4, 'by_type' => {} }
+      }
     end
   end
 

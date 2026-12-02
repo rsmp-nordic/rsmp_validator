@@ -72,7 +72,8 @@ module RSMP
         @node_task.wait if @node_task&.failed?
       end
 
-      def initialize
+      def initialize(traffic = nil)
+        @traffic = traffic
         parse_config
       end
 

@@ -57,11 +57,11 @@ module RSMP
       end
 
       # Build the tester instance.
-      def build_tester
+      def build_tester(traffic = nil)
         if mode == :site
-          SiteTester.instance = SiteTester.new
+          SiteTester.instance = SiteTester.new(traffic)
         elsif mode == :supervisor
-          SupervisorTester.instance = SupervisorTester.new
+          SupervisorTester.instance = SupervisorTester.new(traffic)
         else
           abort_with_error "Unknown test mode: #{mode}"
         end
