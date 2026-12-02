@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: 21b335909b4fbd8fe6283450274e72dc18a9740a
+  revision: dcdab735246f023e8523723dce14c3727e627fea
   branch: e2ee_edhoc
   specs:
     rsmp (0.54.3)
