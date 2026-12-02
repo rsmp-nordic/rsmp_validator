@@ -76,7 +76,7 @@ GEM
     rainbow (3.1.1)
     rake (13.4.2)
     regexp_parser (2.13.4)
-    rsmp (0.54.1)
+    rsmp (0.54.4)
       async (~> 2.45)
       colorize (~> 1.1)
       io-endpoint (~> 0.17)
@@ -166,7 +166,7 @@ CHECKSUMS
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
-  rsmp (0.54.1) sha256=56f51075fa8d21b277d14394329df87cd391a6fbd3bdeef0e6be022bdeb74cae
+  rsmp (0.54.4) sha256=fa579b2c48c2323c5a0bd28ac842d3462c34afb660285b910af3e6076b8632ab
   rsmp-validator (0.4.0)
   rubocop (1.92.3) sha256=fd77feac46e8e91c3a534f868a1702c59f5bf8173515fd00a3c6ce1198672ff6
   rubocop-ast (1.53.0) sha256=027984d28485d6502ae4c72f9341080f54f538599f5dbb54f81875a4ddcad574
