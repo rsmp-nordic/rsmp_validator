@@ -22,9 +22,17 @@ describe 'Site::Core' do
     end
 
     def subscribe_to_status(site_proxy)
-      site_proxy.subscribe_to_status_and_collect(
-        subscribe_list(site_proxy), component: component, within: collect_timeout
-      ).value!
+      # send subscription and wait for ack to confirm that the subscription was accepted
+      m_id = RSMP::Message.make_m_id # create message id
+      ack_timeout = RSMP::Validator.get_config('timeouts', 'acknowledgement')
+      ack = RSMP::AckCollector.new(site_proxy, m_id: m_id, timeout: ack_timeout) # collect ack with that id
+      ack.start
+      site_proxy.subscribe_to_status_and_collect!(
+        subscribe_list(site_proxy), component: component, within: collect_timeout, m_id: m_id # send sub with the id
+      )
+      ack.wait! # wait for the ack
+    ensure
+      ack&.stop
     end
 
     def simulate_outage
