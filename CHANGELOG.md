@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Allow five seconds for command responses and functional position changes when testing the gem TLC simulator.
 - Use the incoming reconnect Watchdog to time buffered updates for the selected component.
 - Omit the site event timestamp from the supervisor's alarm acknowledgement request.
 
