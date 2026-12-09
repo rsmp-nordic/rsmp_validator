@@ -51,6 +51,26 @@ describe 'Versioned test configuration schemas' do
     end.to raise_exception(RSMP::ConfigurationError, message: be(:include?, 'outputs'))
   end
 
+  it 'allows site configurations without dynamic bands' do
+    raw['items'].delete('dynamic_bands')
+    expect(check(sxls: 'tlc:1.0.13').dig('items', 'dynamic_bands')).to be_nil
+
+    raw['items']['dynamic_bands'] = []
+    expect(check.dig('items', 'dynamic_bands')).to be == []
+  end
+
+  it 'checks dynamic band targets and distinct extension values from TLC 1.0.13' do
+    settings = { 'plan' => 42, 'band' => 10, 'extensions' => [99, 0] }
+    raw['items']['dynamic_bands'] = [settings]
+    expect(check(sxls: 'tlc:1.0.13').dig('items', 'dynamic_bands')).to be == [settings]
+
+    [{ 'plan' => 256 }, { 'band' => 0 }, { 'extensions' => [5, 5] }, { 'extensions' => [0, 100] }].each do |invalid|
+      raw['items']['dynamic_bands'] = [settings.merge(invalid)]
+      expect { check(sxls: 'tlc:1.0.13') }.to raise_exception(RSMP::ConfigurationError)
+    end
+    expect(check(sxls: 'tlc:1.0.10').dig('items', 'dynamic_bands')).to be == raw['items']['dynamic_bands']
+  end
+
   ['5', 0, -1, nil].each do |value|
     it "rejects invalid active timeout #{value.inspect}" do
       raw['timeouts']['priority_completion'] = value

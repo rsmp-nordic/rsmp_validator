@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Test M0014 with the plan, band and extension values specified in the site test configuration.
 - Allow five seconds for command responses and functional position changes when testing the gem TLC simulator.
 - Use the incoming reconnect Watchdog to time buffered updates for the selected component.
 - Omit the site event timestamp from the supervisor's alarm acknowledgement request.

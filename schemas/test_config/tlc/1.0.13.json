@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [{ "$ref": "1.0.8.json" }],
+  "if": { "required": ["local_supervisor"] },
+  "then": {
+    "properties": {
+      "items": {
+        "properties": {
+          "dynamic_bands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["plan", "band", "extensions"],
+              "properties": {
+                "plan": { "type": "integer", "minimum": 0, "maximum": 255 },
+                "band": { "type": "integer", "minimum": 1, "maximum": 10 },
+                "extensions": {
+                  "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+                  "items": { "type": "integer", "minimum": 0, "maximum": 99 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
