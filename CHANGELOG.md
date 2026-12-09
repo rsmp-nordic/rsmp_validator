@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Omit the site event timestamp from the supervisor's alarm acknowledgement request.
+
 ## 0.4.0
 - validate test configurations against the selected Core and SXL versions before connecting, and report missing settings by name
 - extend `config check` to accept multiple files and directories, and check bundled device configurations in CI
