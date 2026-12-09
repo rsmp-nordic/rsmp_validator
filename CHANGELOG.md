@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Use the incoming reconnect Watchdog to time buffered updates for the selected component.
 - Omit the site event timestamp from the supervisor's alarm acknowledgement request.
 
 ## 0.4.0
