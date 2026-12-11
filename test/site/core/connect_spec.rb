@@ -61,8 +61,8 @@ describe 'Site::Core' do
     #
     # 1. Given the site is connected and using core 3.2.0
     # 2. When handshake messages are sent and received
-    # 3. Then the handshake messages should be in the specified sequence corresponding to version 3.1.5
-    # 4. And the connection sequence should be complete
+    # 3. Then the site sends its initial aggregate before startup alarms when the SXL defines one
+    # 4. And the supervisor acknowledges that aggregate, even if an alarm arrives in between
     it 'is correct for rsmp version 3.2.0' do
       skip 'requires core == 3.2.0' unless RSMP::Validator.core_matches?('3.2.0')
       check_sequence '3.2.0'
@@ -72,8 +72,8 @@ describe 'Site::Core' do
     #
     # 1. Given the site is connected and using core 3.2.1
     # 2. When handshake messages are sent and received
-    # 3. Then the handshake messages should be in the specified sequence corresponding to version 3.1.5
-    # 4. And the connection sequence should be complete
+    # 3. Then the site sends its initial aggregate before startup alarms when the SXL defines one
+    # 4. And the supervisor acknowledges that aggregate, even if an alarm arrives in between
     it 'is correct for rsmp version 3.2.1' do
       skip 'requires core == 3.2.1' unless RSMP::Validator.core_matches?('3.2.1')
       check_sequence '3.2.1'
@@ -83,8 +83,8 @@ describe 'Site::Core' do
     #
     # 1. Given the site is connected and using core 3.2.2
     # 2. When handshake messages are sent and received
-    # 3. Then the handshake messages should be in the specified sequence corresponding to version 3.1.5
-    # 4. And the connection sequence should be complete
+    # 3. Then the site sends its initial aggregate before startup alarms when the SXL defines one
+    # 4. And the supervisor acknowledges that aggregate, even if an alarm arrives in between
     it 'is correct for rsmp version 3.2.2' do
       skip 'requires core == 3.2.2' unless RSMP::Validator.core_matches?('3.2.2')
       check_sequence '3.2.2'
@@ -94,8 +94,8 @@ describe 'Site::Core' do
     #
     # 1. Given the site is connected and using core 3.3.0
     # 2. When handshake messages are sent and received
-    # 3. Then ComponentList should be exchanged before application traffic
-    # 4. And the connection sequence should be complete
+    # 3. Then the site sends ComponentList followed by its site-wide AggregatedStatus
+    # 4. And application traffic waits for the matching aggregate acknowledgement
     it 'is correct for rsmp version 3.3.0' do
       skip 'requires core == 3.3.0' unless RSMP::Validator.core_matches?('3.3.0')
       check_sequence '3.3.0'
