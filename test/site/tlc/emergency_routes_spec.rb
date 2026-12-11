@@ -27,7 +27,7 @@ describe 'Site::Tlc::EmergencyRoutes' do
   end
 
   # Verify that emergency routes can be activated with M0005.
-  # S0006 should reflect the last route enabled/disabled.
+  # S0006 identifies the last route enabled.
   # 1. Given the site is connected.
   # 2. When we send M0005 to set emergency route.
   # 3. Then we should get a command responds confirming the change.
@@ -41,12 +41,13 @@ describe 'Site::Tlc::EmergencyRoutes' do
       emergency_routes.each do |emergency_route|
         site_proxy.tlc.set_emergency_route!(route: emergency_route.to_s, active: state, within: timeout)
       end
-      wait_for_status(site_proxy, "emergency route #{emergency_routes.last} to be enabled",
-                      [
-                        { 'sCI' => 'S0006', 'n' => 'status', 's' => state },
-                        { 'sCI' => 'S0006', 'n' => 'emergencystage',
-                          's' => (state ? emergency_routes.last.to_i : 0) }
-                      ])
+      expected = [{ 'sCI' => 'S0006', 'n' => 'status', 's' => state }]
+      if state || RSMP::Proxy.version_meets_requirement?(site_proxy.sxl_version, '>=1.1.0')
+        stage = state ? emergency_routes.last.to_i : 0
+        expected << { 'sCI' => 'S0006', 'n' => 'emergencystage', 's' => stage }
+      end
+      description = state ? "emergency route #{emergency_routes.last} to be active" : 'all routes to be inactive'
+      wait_for_status(site_proxy, description, expected)
     end
 
     with_site(:connected) do |site_proxy|
