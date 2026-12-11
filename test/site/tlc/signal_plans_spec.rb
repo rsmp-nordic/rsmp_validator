@@ -172,45 +172,34 @@ describe 'Site::Tlc::SignalPlans' do
     end
   end
 
-  # Verify that dynamic bands can the set with M0014
+  # Verify that configured dynamic bands can be set with M0014
   #
   # 1. Given the site is connected
   # 2. When we send the command
   # 3. We should receive a confirmative command response before timeout
   it 'dynamic bands are set with M0014' do
-    with_site(:connected, sxl: '>=1.0.13') do |site_proxy|
-      plan = RSMP::Validator.get_config('items', 'plans').first
-      status = '1-12'
+    with_dynamic_bands do |tlc, plan, band, extensions|
       timeout = RSMP::Validator.get_config('timeouts', 'command_response')
-      site_proxy.tlc.set_dynamic_bands!(plan: plan, status: status, within: timeout)
+      tlc.set_dynamic_bands!(plan: plan, status: "#{band}-#{extensions.first}", within: timeout)
     end
   end
 
   # Verify that dynamic bands can be read and changed
   #
   # 1. Given the site is connected
-  # 2. And we read dynamic band
-  # 3. When we set dynamic band to 2x previous value
-  # 4. Then reading dynamic bands should confirm the change
-  # 5. Finally when we revert dynamic band to previous value
-  # 6. Then reading dynamic bands should confirm the reversion
-
+  # 2. When we write the configured test extension with M0014
+  # 3. Then S0023 should report it for the same plan and band
+  # 4. When we restore the configured baseline, S0023 should report that value
   it 'dynamic bands values can be changed and read back' do
-    with_site(:connected, sxl: '>=1.0.13') do |site_proxy|
-      plan = RSMP::Validator.get_config('items', 'plans').first
-      band = 3
-
-      value = site_proxy.tlc.read_dynamic_band!(plan: plan, band: band) || 0
-      expect_or_stop(value).to be_a(Integer)
-
-      new_value = value + 1
-
+    with_dynamic_bands do |tlc, plan, band, (baseline, test_value)|
       timeout = RSMP::Validator.get_config('timeouts', 'command_response')
-      site_proxy.tlc.set_dynamic_bands!(plan: plan, status: "#{band}-#{new_value}", within: timeout)
-      expect(site_proxy.tlc.read_dynamic_band!(plan: plan, band: band)).to eq(new_value)
-
-      site_proxy.tlc.set_dynamic_bands!(plan: plan, status: "#{band}-#{value}", within: timeout)
-      expect(site_proxy.tlc.read_dynamic_band!(plan: plan, band: band)).to eq(value)
+      begin
+        tlc.set_dynamic_bands!(plan: plan, status: "#{band}-#{test_value}", within: timeout)
+        expect(tlc.read_dynamic_band!(plan: plan, band: band)).to eq(test_value)
+      ensure
+        tlc.set_dynamic_bands!(plan: plan, status: "#{band}-#{baseline}", within: timeout)
+      end
+      expect(tlc.read_dynamic_band!(plan: plan, band: band)).to eq(baseline)
     end
   end
 

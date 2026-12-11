@@ -173,6 +173,8 @@ components:             # list of rsmp components, organized by type and name
     DL1:
 items:                  # other configurations that should be tested
   plans: [1,2]                # list of plans to test
+  dynamic_bands:
+    - { plan: 1, band: 2, extensions: [5, 6] }
   traffic_situations: [1,2]   # list of traffic situations to test
   emergency_routes: [1]       # list of emergency routes to test
   inputs: [1]                 # list of inputs (I/O) to test
@@ -189,6 +191,8 @@ alarm_triggers:          # how to trigger alarms by forcing inputs
     input: 7            # can be triggered by forcing input 7
     component: DL1      # and will activate on component DL1
 ```
+
+For each dynamic band, list two distinct extensions in seconds. The first is the site's configured baseline and the second is the test value. The readback test writes the test value, verifies it with S0023, then restores and verifies the baseline. Omit `dynamic_bands` or use an empty list to skip the M0014 tests.
 
 See the [rsmp gem](https://github.com/rsmp-nordic/rsmp) for more details about supervisor settings.
 

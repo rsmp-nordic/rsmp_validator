@@ -3,6 +3,19 @@ module RSMP
     module Helpers
       # Helper methods for testing RSMP signal plan functionality.
       module SignalPlans
+        def with_dynamic_bands
+          skip 'requires sxl >=1.0.13' unless RSMP::Validator.sxl_matches?('>=1.0.13')
+
+          bands = RSMP::Validator.get_config('items', 'dynamic_bands', assume: [])
+          skip 'No dynamic bands configured' if bands.empty?
+
+          with_site(:connected) do |site_proxy|
+            bands.each do |settings|
+              yield site_proxy.tlc, settings.fetch('plan'), settings.fetch('band'), settings.fetch('extensions')
+            end
+          end
+        end
+
         # Keep assertions and their return guards together in the setup flow.
         # rubocop:disable-next Metrics/AbcSize
         def with_cycle_time_extended(site_proxy, extension = 5, &block)

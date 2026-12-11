@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+- Select compatible TLC versions explicitly in the Docker connection smoke tests.
+- Restore current UTC after the standalone M0104 clock-setting test.
+- Check for S0006 stage zero when all emergency routes are disabled only from TLC 1.1.0.
+- Check the initial aggregate acknowledgement by message ID and allow startup alarms to interleave on legacy Core connections.
+- Test M0014 with the plan, band and extension values specified in the site test configuration.
+- Allow five seconds for command responses and functional position changes when testing the gem TLC simulator.
+- Use the incoming reconnect Watchdog to time buffered updates for the selected component.
+- Omit the site event timestamp from the supervisor's alarm acknowledgement request.
+
 ## 0.4.0
 - validate test configurations against the selected Core and SXL versions before connecting, and report missing settings by name
 - extend `config check` to accept multiple files and directories, and check bundled device configurations in CI
