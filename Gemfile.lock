@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: 1e2acc9ddbbb0da4bd6c1bd8175df31cf2243421
+  revision: ceec624d9f95ae795b6236b0cecd31e0e0c6dc7f
   branch: quality_review
   specs:
     rsmp (0.55.0)
