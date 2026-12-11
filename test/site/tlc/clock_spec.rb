@@ -31,7 +31,7 @@ describe 'Site::Tlc::Clock' do
   it 'can be set with M0104' do
     with_site(:connected, sxl: '>=1.0.7') do |site_proxy|
       timeout = RSMP::Validator.get_config('timeouts', 'command_response')
-      site_proxy.tlc.set_clock!(clock, within: timeout)
+      with_clock_set(site_proxy, clock, within: timeout)
     end
   end
 
