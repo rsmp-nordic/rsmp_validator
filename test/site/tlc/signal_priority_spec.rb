@@ -12,7 +12,7 @@ describe 'Site::Tlc::SignalPriority' do
     with_site(:connected, core: '>=3.2.0', sxl: '>=1.1.0') do |site_proxy|
       signal_group = RSMP::Validator.get_config('components', 'signal_group').keys.first
       command_list = RSMP::CommandList.new(:M0022, :requestPriority,
-                                           requestId: SecureRandom.uuid[0..3],
+                                           requestId: SecureRandom.uuid,
                                            signalGroupId: signal_group,
                                            type: 'new',
                                            level: 7,

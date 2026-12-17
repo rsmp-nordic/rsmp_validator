@@ -18,6 +18,22 @@ describe RSMP::Validator::Helpers::SignalPriority::RequestHelper do
     ).tap { |message| message.direction = :in }
   end
 
+  it 'uses distinct full UUIDs for new requests and reuses the original UUID for cancellation' do
+    ids = []
+    proxy.define_singleton_method(:send_command!) do |arguments, **|
+      ids << arguments.find { |item| item['n'] == 'requestId' }.fetch('v')
+    end
+
+    helper.request_unrelated
+    helper.request
+    helper.request_unrelated
+    helper.cancel
+
+    ids.each { |id| expect(id).to be =~ /\A\h{8}-\h{4}-4\h{3}-[89ab]\h{3}-\h{12}\z/ }
+    expect(ids.first(3).uniq.size).to be == 3
+    expect(ids.last).to be == ids[1]
+  end
+
   it 'retains transitions received before the first expectation' do
     Async do
       received = update('received')

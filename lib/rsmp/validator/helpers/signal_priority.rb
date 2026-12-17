@@ -40,7 +40,7 @@ module RSMP
             @site_proxy = site_proxy
             @component = component
             @signal_group_id = signal_group_id
-            @request_id = SecureRandom.uuid[0..3]
+            @request_id = SecureRandom.uuid
             @matcher = S0033Matcher.new({ 'sCI' => 'S0033', 'n' => 'status', 'q' => 'recent' }, request_id: @request_id)
             @subscribe_list = [{ 'sCI' => 'S0033', 'n' => 'status', 'uRt' => '0' }]
             @subscribe_list.map! { |item| item.merge!('sOc' => true) } if @site_proxy.tlc.use_soc?
@@ -68,7 +68,7 @@ module RSMP
 
           def request_unrelated(level: 7, eta: 2, vehicle_type: 'car')
             command_list = RSMP::CommandList.new(:M0022, :requestPriority,
-                                                 'requestId' => SecureRandom.uuid[0..3],
+                                                 'requestId' => SecureRandom.uuid,
                                                  'signalGroupId' => @signal_group_id,
                                                  'type' => 'new',
                                                  'level' => level,
