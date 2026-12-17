@@ -90,6 +90,35 @@ module RSMP
       def wait_for_proxy
         wait_for_connection
         wait_for_handshake
+        verify_sxls
+      end
+
+      # Core 3.3 can complete the handshake even if some or all SXLS were rejected.
+      # Earlier versions require a matching SXL before the proxy becomes ready.
+      def verify_sxls
+        return unless @proxy.core_3_3_0_or_newer?
+
+        accepted = @proxy.accepted_sxls
+        missing = config.fetch('sxls').reject do |expected|
+          accepted.any? { |sxl| sxl.slice('name', 'version') == expected.slice('name', 'version') }
+        end
+        return if missing.empty?
+
+        raise RSMP::ConnectionError, sxl_negotiation_error(missing, accepted)
+      end
+
+      def sxl_negotiation_error(missing, accepted)
+        message = "Expected sxl #{describe_sxls(missing)}"
+        details = peer_sxl_details(missing)
+        message << " but #{details}" if details
+        message << ". Accepted #{describe_sxls(accepted)}" unless accepted.empty?
+        "#{message}."
+      end
+
+      def describe_sxls(sxls)
+        return 'none' if sxls.empty?
+
+        sxls.map { |sxl| "#{sxl['name']} #{sxl['version']}" }.join(', ')
       end
 
       def parse_config; end

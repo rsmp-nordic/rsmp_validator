@@ -78,6 +78,18 @@ module RSMP
       def rsmp_node_options(options)
         options.except('collect')
       end
+
+      private
+
+      def peer_sxl_details(_missing)
+        return if @proxy.rejected_sxls.empty?
+
+        rejections = @proxy.rejected_sxls.map do |sxl|
+          reason = sxl['supported'] ? "supports #{sxl['supported'].join(', ')}" : sxl['status']
+          "#{sxl['name']} (#{reason})"
+        end
+        "supervisor rejected #{rejections.join(', ')}"
+      end
     end
   end
 end
