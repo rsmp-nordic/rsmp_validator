@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: 909a460cb1c01e6ff61eff17c94667eaf524c785
-  branch: quality-01-exchanges
+  revision: b71ec46c258bdeda66e3667fc2c84c723eb1e6e8
+  branch: quality-02-sessions
   specs:
     rsmp (0.55.0)
       async (~> 2.45)
