@@ -5,7 +5,8 @@ module RSMP
     # Collect replayed updates and use the reconnect handshake to locate them on the site's clock.
     class BufferReplayQueue < RSMP::Queue
       def initialize(proxy, component:)
-        super(proxy, filter: RSMP::Filter.new(type: %w[Watchdog StatusUpdate], outgoing: false, component: component))
+        super(proxy, filter: RSMP::Filter.new(type: %w[Watchdog StatusUpdate], outgoing: false))
+        @component = component
         # The proxy installs this queue before sending Version. Receivers see the outbound
         # Version only after the write, which is too late for a guaranteed lower bound.
         @before_version_response = Process.clock_gettime(Process::CLOCK_MONOTONIC)
@@ -17,7 +18,7 @@ module RSMP
 
           @watchdog_received_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
           @watchdog_site_time = Time.iso8601(message.attribute('wTs'))
-        elsif message.is_a?(RSMP::StatusUpdate)
+        elsif message.is_a?(RSMP::StatusUpdate) && message.attribute('cId') == @component
           super
         end
       end
