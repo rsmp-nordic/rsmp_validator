@@ -38,6 +38,12 @@ jobs:
     - name: Check out repository
       uses: actions/checkout@v6
 
+    - name: Isolate Ruby gems
+      shell: bash
+      run: |
+        echo "GEM_HOME=$RUNNER_TEMP/gems" >> "$GITHUB_ENV"
+        echo "GEM_PATH=$RUNNER_TEMP/gems" >> "$GITHUB_ENV"
+
     - name: Install Ruby and gems
       id: ruby_setup
       uses: ruby/setup-ruby@v1
