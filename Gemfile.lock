@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: bc077a58a24c16bd706f190c7df6aed6f06a61f3
-  branch: quality-03-replay
+  revision: 9ee40aec05cb455a8089a526af407a62bdaa4b04
+  branch: quality-04-schemas
   specs:
     rsmp (0.55.0)
       async (~> 2.45)
