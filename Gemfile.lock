@@ -1,10 +1,11 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: 9ee40aec05cb455a8089a526af407a62bdaa4b04
+  revision: 8d848622d799fd4c3268796bcb924aa119e802be
   branch: quality-04-schemas
   specs:
     rsmp (0.55.0)
       async (~> 2.45)
+      base64 (~> 0.3)
       colorize (~> 1.1)
       io-endpoint (~> 0.17)
       io-stream (~> 0.13)
