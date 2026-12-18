@@ -22,6 +22,7 @@ module RSMP
         def validate!
           normalize_core_version!
           normalize_sxls!
+          validate_sxl_compatibility!
           load_secrets_file(@options.source) if @options.source && !config['secrets']
 
           validate_versions!
@@ -29,6 +30,18 @@ module RSMP
         end
 
         private
+
+        def validate_sxl_compatibility!
+          core = config.fetch('core_version')
+          config.fetch('sxls').each do |sxl|
+            name, version = sxl.values_at('name', 'version')
+            next if RSMP::Schema.sxl_supports_core?(name, version, core)
+
+            minimum = RSMP::Schema.sxl_metadata(name, version).fetch('minimum_core_version')
+            abort_with_error "#{name.upcase} #{version} requires Core #{minimum} or later, " \
+                             "but Core #{core} was selected."
+          end
+        end
 
         def validate_versions!
           versions = JSON.parse(File.read(File.join(SCHEMA_ROOT, 'versions.json')))

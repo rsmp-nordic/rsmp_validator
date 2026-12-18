@@ -66,22 +66,21 @@ module RSMP
       end
 
       def wait_for_connection
-        @proxy = @node.proxies.first
-        return if @proxy
-
-        log 'Waiting for site to connect'
-        result = @node.wait_for_site(:any, timeout: config['timeouts']['connect'])
-        raise RSMP::ConnectionError, "Site did not connect within #{config['timeouts']['connect']}s" if result.failure?
-
-        @proxy = result.value
+        log 'Waiting for site to connect' unless @proxy
+        timeout = config['timeouts']['connect']
+        @proxy = wait_for_peer("Site did not connect within #{timeout}s.") do
+          @node.wait_for_site(:any, timeout: timeout)
+        end
       end
 
       def wait_for_handshake
         return if @proxy.ready?
 
         log 'Waiting for site to become ready'
-        result = @proxy.wait_for_state :ready, timeout: config['timeouts']['ready']
-        raise RSMP::ConnectionError, result.failure.message if result.failure?
+        timeout = config['timeouts']['ready']
+        wait_for_peer("Site connected, but handshake did not complete within #{timeout}s.") do
+          @proxy.wait_for_state :ready, timeout: timeout
+        end
 
         log 'Ready'
       end

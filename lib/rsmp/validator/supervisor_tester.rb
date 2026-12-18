@@ -52,17 +52,17 @@ module RSMP
       def wait_for_connection
         log 'Waiting for connection to supervisor'
         @proxy = @node.find_supervisor :any
-        result = @proxy.wait_for_state %i[connected ready], timeout: config['timeouts']['connect']
-        return if result.success?
-
-        raise RSMP::ConnectionError, "Could not connect to supervisor within #{config['timeouts']['connect']}s"
+        timeout = config['timeouts']['connect']
+        wait_for_peer("Could not connect to supervisor within #{timeout}s.") do
+          @proxy.wait_for_state %i[connected ready], timeout: timeout
+        end
       end
 
       def wait_for_handshake
-        result = @proxy.wait_for_state :ready, timeout: config['timeouts']['ready']
-        return if result.success?
-
-        raise RSMP::ConnectionError, "Handshake didn't complete within #{config['timeouts']['ready']}s"
+        timeout = config['timeouts']['ready']
+        wait_for_peer("Connected to supervisor, but handshake did not complete within #{timeout}s.") do
+          @proxy.wait_for_state :ready, timeout: timeout
+        end
       end
 
       def create_site_logger(site_config)

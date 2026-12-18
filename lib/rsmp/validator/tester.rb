@@ -16,28 +16,24 @@ module RSMP
       # If the site is already connected, the block will be called immediately.
       # Otherwise waits until the site is connected before calling the block.
       def connected(options = {})
-        start options, 'Connecting'
+        start options
         wait_for_proxy
         result = yield Async::Task.current, @node, @proxy
-        check_health
+        @node_task.wait if @node_task&.failed?
         result
       end
 
       # Disconnects the site if connected, then waits until the site is connected
       # before calling the block.
-      def reconnected(options = {})
+      def reconnected(options = {}, &)
         stop 'Reconnecting'
-        start options
-        wait_for_proxy
-        result = yield Async::Task.current, @node, @proxy
-        check_health
-        result
+        connected(options, &)
       end
 
       # Like connected, except that the connection is closed after the test.
       def isolated(options = {})
         stop 'Isolating'
-        start options, 'Connecting'
+        start options
         wait_for_proxy
         yield Async::Task.current, @node, @proxy
       ensure
@@ -62,14 +58,34 @@ module RSMP
 
       def receive_event(event)
         failure = event.failure
+        record_connection_failure(event) if @connection_error && failure
         detail = failure ? "#{failure.code}: #{failure.message}" : event.type
         log "Node event: #{detail}", level: :debug
       end
 
       private
 
-      def check_health
-        @node_task.wait if @node_task&.failed?
+      def wait_for_peer(timeout_message)
+        @connection_error = timeout_message
+        result = yield
+        raise RSMP::ConnectionError, @connection_error if result.failure?
+
+        result.value
+      ensure
+        @connection_error = nil
+      end
+
+      def record_connection_failure(event)
+        case event.type
+        when :connection_rejected, :connection_attempt_failed
+          @connection_error = "Connection failed. #{event.failure.message}"
+        when :connection_ended
+          @connection_error = case event.context[:reason]
+                              when :version_rejected then 'Handshake failed. Supervisor rejected the Version request.'
+                              when :peer_closed then 'Peer closed the connection during the handshake.'
+                              else "Handshake failed. #{event.failure.message}"
+                              end
+        end
       end
 
       def initialize(traffic = nil)
@@ -78,7 +94,7 @@ module RSMP
       end
 
       # Start the tester node under the shared reactor's current task.
-      def start(options = {}, _why = nil)
+      def start(options = {})
         return if @node
 
         @node = build_node options

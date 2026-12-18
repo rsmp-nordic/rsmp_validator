@@ -23,7 +23,7 @@ describe RSMP::Validator::Tester do
     @old_config = RSMP::Validator.config
     RSMP::Validator.config = {
       'local_supervisor' => {}, 'local_site' => {}, 'main_component' => 'TC',
-      'timeouts' => { 'ready' => 1 }, 'sxls' => [tlc]
+      'timeouts' => { 'connect' => 2, 'ready' => 1 }, 'sxls' => [tlc]
     }
   end
 
@@ -37,6 +37,81 @@ describe RSMP::Validator::Tester do
       instance.define_singleton_method(:wait_for_connection) { @proxy = peer }
       instance.define_singleton_method(:log) { |*| nil }
     end
+  end
+
+  def site_tester(&wait)
+    node = Object.new
+    node.define_singleton_method(:wait_for_site, &wait)
+    RSMP::Validator::SiteTester.new.tap do |site|
+      site.instance_variable_set(:@node, node)
+      site.define_singleton_method(:log) { |*| nil }
+    end
+  end
+
+  def rejection(reason, type: :connection_ended)
+    failure = RSMP::Failure.new(code: :protocol_failure, message: reason, source: :peer)
+    RSMP::Event.new(type: type, source: proxy, failure: failure)
+  end
+
+  it 'reports the latest rejection when the site keeps retrying' do
+    first = rejection('Unknown site', type: :connection_rejected)
+    last = rejection('Rejected Version: unsupported SXL')
+    site = site_tester do |*|
+      site.receive_event(first)
+      site.receive_event(last)
+      RSMP::Result.failure(:timeout)
+    end
+
+    expect { site.wait_for_connection }.to raise_exception(
+      RSMP::ConnectionError, message: be == 'Handshake failed. Rejected Version: unsupported SXL'
+    )
+  end
+
+  it 'forgets a rejected attempt after a successful retry' do
+    rejected = rejection('Rejected Version')
+    results = [RSMP::Result.success(proxy), RSMP::Result.failure(:timeout)]
+    site = site_tester do |*|
+      site.receive_event(rejected) if results.size == 2
+      results.shift
+    end
+
+    expect(site.wait_for_connection).to be == proxy
+    expect { site.wait_for_connection }.to raise_exception(
+      RSMP::ConnectionError, message: be == 'Site did not connect within 2s.'
+    )
+  end
+
+  it 'distinguishes an incomplete handshake from a missing connection' do
+    proxy.define_singleton_method(:wait_for_state) { |*, **| RSMP::Result.failure(:timeout) }
+
+    expect { tester.send(:wait_for_proxy) }.to raise_exception(
+      RSMP::ConnectionError, message: be == 'Site connected, but handshake did not complete within 1s.'
+    )
+  end
+
+  it 'reports a connection rejected before a proxy exists' do
+    rejected = rejection('Unknown site', type: :connection_rejected)
+    site = site_tester do |*|
+      site.receive_event(rejected)
+      RSMP::Result.failure(:timeout)
+    end
+
+    expect { site.wait_for_connection }.to raise_exception(
+      RSMP::ConnectionError, message: be == 'Connection failed. Unknown site'
+    )
+  end
+
+  it 'reports a supervisor rejecting the Version request while waiting for ready' do
+    supervisor = tester(RSMP::Validator::SupervisorTester)
+    event = rejection('Connection ended').with(context: { reason: :version_rejected })
+    proxy.define_singleton_method(:wait_for_state) do |*, **|
+      supervisor.receive_event(event)
+      RSMP::Result.failure(:timeout)
+    end
+
+    expect { supervisor.send(:wait_for_proxy) }.to raise_exception(
+      RSMP::ConnectionError, message: be == 'Handshake failed. Supervisor rejected the Version request.'
+    )
   end
 
   it 'reports the site offer before attempting to unsubscribe' do
