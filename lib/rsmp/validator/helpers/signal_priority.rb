@@ -4,30 +4,11 @@ module RSMP
   module Validator
     module Helpers
       module SignalPriority
-        # Match a specific status response or update
-        class S0033Matcher < RSMP::StatusMatcher
-          def initialize(want, request_id:)
-            super(want)
-            @request_id = request_id
-          end
-
-          def match(item, state: nil)
-            super_matched = super(item)
-            return super_matched unless super_matched == true
-
-            got = find_request_state item['s']
-            !got.nil? && (state.nil? || got == state.to_s)
-          end
-
-          def find_request_state(list)
-            priority = list.find { |prio| prio['r'] == @request_id }
-            priority['s'] if priority
-          end
-        end
-
         # Helper queue for managing signal priority requests during tests.
         class RequestHelper < RSMP::Queue
           include RSMP::Validator::Helpers::Status
+
+          TERMINAL_STATES = %w[completed timeout rejected cooldown stale].freeze
 
           def initialize(site_proxy, component:, signal_group_id:, timeout:)
             super(site_proxy,
@@ -41,7 +22,7 @@ module RSMP
             @component = component
             @signal_group_id = signal_group_id
             @request_id = SecureRandom.uuid
-            @matcher = S0033Matcher.new({ 'sCI' => 'S0033', 'n' => 'status', 'q' => 'recent' }, request_id: @request_id)
+            @matcher = RSMP::StatusMatcher.new('sCI' => 'S0033', 'n' => 'status', 'q' => 'recent')
             @subscribe_list = [{ 'sCI' => 'S0033', 'n' => 'status', 'uRt' => '0' }]
             @subscribe_list.map! { |item| item.merge!('sOc' => true) } if @site_proxy.tlc.use_soc?
             @unsubscribe_list = [{ 'sCI' => 'S0033', 'n' => 'status' }]
@@ -90,7 +71,15 @@ module RSMP
             Async::Task.current.with_timeout(@timeout) do
               loop do
                 message = wait_for_message!
-                return message if get_items(message).any? { |item| @matcher.match(item, state: state) }
+                actual = request_state(message)
+                return message if actual == state.to_s
+                next unless TERMINAL_STATES.include?(actual)
+
+                RSMP::Result.failure(
+                  :unexpected_priority_state,
+                  message: "Signal priority request #{@request_id} ended in #{actual} while waiting for #{state}",
+                  source: :peer
+                ).value!
               end
             end
           rescue Async::TimeoutError => e
@@ -105,7 +94,7 @@ module RSMP
           private
 
           def accept_message?(message)
-            super && get_items(message).any? { |item| @matcher.match(item) }
+            super && !request_state(message).nil?
           end
 
           def start
@@ -118,8 +107,14 @@ module RSMP
             stop_receiving
           end
 
-          def get_items(message)
-            message.attributes['sS'] || []
+          def request_state(message)
+            message.attributes.fetch('sS', []).each do |item|
+              next unless @matcher.match(item)
+
+              request = item['s'].find { |entry| entry['r'] == @request_id }
+              return request['s'] if request
+            end
+            nil
           end
         end
       end

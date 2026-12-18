@@ -59,6 +59,35 @@ describe RSMP::Validator::Helpers::SignalPriority::RequestHelper do
     end.wait
   end
 
+  %w[timeout rejected cooldown completed stale].each do |state|
+    it "stops waiting for activation when the request ends in #{state}" do
+      Async do
+        helper.receive(update('received'))
+        helper.receive(update('queued')) if state == 'timeout'
+        helper.receive(update(state))
+        later = update('activated')
+        helper.receive(later)
+
+        helper.expect(:received)
+        message = "Signal priority request #{request_id} ended in #{state} while waiting for activated"
+        expect { helper.expect(:activated) }.to raise_exception(RSMP::OperationError, message: be == message)
+        expect(helper.messages).to be == [later]
+      end.wait
+    end
+  end
+
+  it 'ignores another request timing out in the same update' do
+    Async do
+      queued = update('queued')
+      queued.attributes['sS'].first['s'].unshift('r' => 'other', 's' => 'timeout')
+      helper.receive(queued)
+      activated = update('activated')
+      helper.receive(activated)
+
+      expect(helper.expect(:activated)).to be(:equal?, activated)
+    end.wait
+  end
+
   %w[completed stale].each do |terminal_state|
     it "retains early #{terminal_state} updates and skips repeated states" do
       Async do

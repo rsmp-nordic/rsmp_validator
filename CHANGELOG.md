@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- report unexpected terminal signal priority states immediately instead of waiting for a timeout
 - clarify the assertion message when a site stays connected without watchdogs
 
 ## 0.4.0
