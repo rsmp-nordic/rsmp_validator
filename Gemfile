@@ -5,7 +5,7 @@ gemspec
 # runtime dependencies
 gem 'activesupport'
 gem 'colorize'
-gem 'rsmp', git: 'https://github.com/rsmp-nordic/rsmp.git', branch: 'quality-05-negotiation'
+gem 'rsmp', git: 'https://github.com/rsmp-nordic/rsmp.git', branch: 'quality-06-tlc'
 gem 'sus'
 gem 'sus-fixtures-async'
 gem 'thor'
