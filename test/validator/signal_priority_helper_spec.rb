@@ -18,6 +18,22 @@ describe RSMP::Validator::Helpers::SignalPriority::RequestHelper do
     ).tap { |message| message.direction = :in }
   end
 
+  it 'uses distinct full UUIDs for new requests and reuses the original UUID for cancellation' do
+    ids = []
+    proxy.define_singleton_method(:send_command!) do |arguments, **|
+      ids << arguments.find { |item| item['n'] == 'requestId' }.fetch('v')
+    end
+
+    helper.request_unrelated
+    helper.request
+    helper.request_unrelated
+    helper.cancel
+
+    ids.each { |id| expect(id).to be =~ /\A\h{8}-\h{4}-4\h{3}-[89ab]\h{3}-\h{12}\z/ }
+    expect(ids.first(3).uniq.size).to be == 3
+    expect(ids.last).to be == ids[1]
+  end
+
   it 'retains transitions received before the first expectation' do
     Async do
       received = update('received')
@@ -39,6 +55,35 @@ describe RSMP::Validator::Helpers::SignalPriority::RequestHelper do
       helper.receive(activated)
 
       expect(waiter.wait).to be(:equal?, received)
+      expect(helper.expect(:activated)).to be(:equal?, activated)
+    end.wait
+  end
+
+  %w[timeout rejected cooldown completed stale].each do |state|
+    it "stops waiting for activation when the request ends in #{state}" do
+      Async do
+        helper.receive(update('received'))
+        helper.receive(update('queued')) if state == 'timeout'
+        helper.receive(update(state))
+        later = update('activated')
+        helper.receive(later)
+
+        helper.expect(:received)
+        message = "Signal priority request #{request_id} ended in #{state} while waiting for activated"
+        expect { helper.expect(:activated) }.to raise_exception(RSMP::OperationError, message: be == message)
+        expect(helper.messages).to be == [later]
+      end.wait
+    end
+  end
+
+  it 'ignores another request timing out in the same update' do
+    Async do
+      queued = update('queued')
+      queued.attributes['sS'].first['s'].unshift('r' => 'other', 's' => 'timeout')
+      helper.receive(queued)
+      activated = update('activated')
+      helper.receive(activated)
+
       expect(helper.expect(:activated)).to be(:equal?, activated)
     end.wait
   end

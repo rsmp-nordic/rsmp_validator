@@ -66,28 +66,23 @@ module RSMP
       end
 
       def wait_for_connection
-        @proxy = @node.proxies.first
-        return if @proxy
-
-        log 'Waiting for site to connect'
-        result = @node.wait_for_site(:any, timeout: config['timeouts']['connect'])
-        raise RSMP::ConnectionError, "Site did not connect within #{config['timeouts']['connect']}s" if result.failure?
-
-        @proxy = result.value
+        log 'Waiting for site to connect' unless @proxy
+        timeout = config['timeouts']['connect']
+        @proxy = wait_for_peer("Site did not connect within #{timeout}s.") do
+          @node.wait_for_site(:any, timeout: timeout)
+        end
       end
 
       def wait_for_handshake
         return if @proxy.ready?
 
         log 'Waiting for site to become ready'
-        result = @proxy.wait_for_state :ready, timeout: config['timeouts']['ready']
-        raise RSMP::ConnectionError, result.failure.message if result.failure?
+        timeout = config['timeouts']['ready']
+        wait_for_peer("Site connected, but handshake did not complete within #{timeout}s.") do
+          @proxy.wait_for_state :ready, timeout: timeout
+        end
 
         log 'Ready'
-        return if @initial_unsubscribe_done
-
-        @proxy.unsubscribe_from_all(component: RSMP::Validator.get_config('main_component')).value!
-        @initial_unsubscribe_done = true
       end
 
       def create_supervisor_logger(supervisor_config)
@@ -102,6 +97,35 @@ module RSMP
 
       def rsmp_node_options(options)
         options.except('collect')
+      end
+
+      private
+
+      def wait_for_proxy
+        super
+        return if @initial_unsubscribe_done || config.fetch('sxls').empty?
+
+        @proxy.unsubscribe_from_all(component: RSMP::Validator.get_config('main_component')).value!
+        @initial_unsubscribe_done = true
+      end
+
+      # The rejection lists our supported versions. The request has the site's offer.
+      def site_sxl_offer
+        request = @proxy.archive.items.reverse_each.find do |item|
+          item[:direction] == :in && item[:message].is_a?(RSMP::Version) && item[:message].request?
+        end
+        request[:message].sxls if request
+      end
+
+      def peer_sxl_details(missing)
+        offered = site_sxl_offer
+        return unless offered
+
+        if missing.one? && offered.one? && missing.first['name'] == offered.first['name']
+          "site offered #{offered.first['version']}"
+        else
+          "site offered #{describe_sxls(offered)}"
+        end
       end
     end
   end

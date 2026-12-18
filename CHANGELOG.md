@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+- report local supervisor startup errors before waiting for a peer
+- exclude incompatible Core and TLC versions from CI matrices
+- report the last connection or handshake failure when retries time out
+- reject incompatible Core and SXL versions before connecting
+- use TLC 1.0.15 for the Core 3.1.5 Docker smoke test
+- check for emergency stage zero only where TLC defines it for inactive routes
+- allow alarms before the supervisor acknowledges the initial aggregated status in Core 3.1.4–3.2.2
+- omit `aTs` from alarm acknowledgement requests
+- report unexpected terminal signal priority states immediately instead of waiting for a timeout
+- clarify the assertion message when a site stays connected without watchdogs
+
 ## 0.4.0
 - validate test configurations against the selected Core and SXL versions before connecting, and report missing settings by name
 - extend `config check` to accept multiple files and directories, and check bundled device configurations in CI

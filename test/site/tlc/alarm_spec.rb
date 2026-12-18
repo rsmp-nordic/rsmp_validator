@@ -91,7 +91,6 @@ describe 'Site::Tlc::Alarm' do
 
         site_proxy.send_message! RSMP::AlarmAcknowledge.new(
           'cId' => component_id,
-          'aTs' => site_proxy.clock.to_s,
           'aCId' => alarm_code_id
         )
         messages = collect_task.wait

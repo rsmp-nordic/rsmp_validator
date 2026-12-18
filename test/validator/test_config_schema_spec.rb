@@ -26,11 +26,21 @@ describe 'Versioned test configuration schemas' do
     [status, output.string]
   end
 
-  it 'requires priority completion from TLC 1.1.0 regardless of Core version' do
+  it 'rejects incompatible versions after applying overrides' do
+    expect do
+      check(core: '3.1.5')
+    end.to raise_exception(
+      RSMP::ConfigurationError,
+      message: be == 'TLC 1.2.1 requires Core 3.2.0 or later, but Core 3.1.5 was selected.'
+    )
+    expect(check(core: '3.1.5', sxls: 'tlc:1.0.15')['core_version']).to be == '3.1.5'
+  end
+
+  it 'requires priority completion from TLC 1.1.0' do
     raw['timeouts'].delete('priority_completion')
 
     expect do
-      check(core: '3.1.5', sxls: 'tlc:1.1.0')
+      check(core: '3.2.0', sxls: 'tlc:1.1.0')
     end.to raise_exception(RSMP::ConfigurationError, message: be(:include?, 'priority_completion'))
   end
 
@@ -150,7 +160,7 @@ describe 'Versioned test configuration schemas' do
 
   it 'supports all bundled Core and TLC versions' do
     RSMP::Schema.core_versions.each do |version|
-      expect(check(core: version)['core_version']).to be == version
+      expect(check(core: version, sxls: 'tlc:1.0.15')['core_version']).to be == version
     end
     RSMP::Schema.find_schemas!(:tlc).each_key do |version|
       expect(check(sxls: "tlc:#{version}")['sxls'].first['version']).to be == version
@@ -182,7 +192,7 @@ describe 'Versioned test configuration schemas' do
       expect(status).to be(:zero?)
       expect(output).to be == "OK: #{path}\n"
 
-      status, output = invoke_check(path, '--core', '3.1.5', '--sxls', 'tlc:1.1.0')
+      status, output = invoke_check(path, '--core', '3.2.0', '--sxls', 'tlc:1.1.0')
       expect(status).to be == 1
       expect(output).to be(:include?, 'priority_completion')
       expect(File.read(path)).to be == contents
@@ -211,7 +221,7 @@ describe 'Versioned test configuration schemas' do
     loader = Object.new
     loader.extend RSMP::Validator::Configuration
     loader.define_singleton_method(:mode) { :site }
-    loader.define_singleton_method(:core_version_override) { '3.1.5' }
+    loader.define_singleton_method(:core_version_override) { '3.2.0' }
     loader.define_singleton_method(:sxls_override) { 'tlc:1.1.0' }
     loader.define_singleton_method(:abort_with_error) { |message| raise RSMP::ConfigurationError, message }
     raw['timeouts'].delete('priority_completion')
@@ -222,7 +232,7 @@ describe 'Versioned test configuration schemas' do
 
     loader.define_singleton_method(:sxls_override) { 'tlc:1.0.15' }
     checked = loader.send(:build_tester_options, raw, nil).to_h
-    expect(checked['core_version']).to be == '3.1.5'
+    expect(checked['core_version']).to be == '3.2.0'
     expect(checked['sxls'].first['version']).to be == '1.0.15'
   end
 
@@ -234,7 +244,7 @@ describe 'Versioned test configuration schemas' do
       stdout, stderr, status = Open3.capture3(
         'bundle', 'exec', 'rsmp-validator', 'run',
         File.expand_path('../site/core/disconnect_spec.rb', __dir__),
-        '--site-config', path, '--core', '3.1.5', '--sxls', 'tlc:1.1.0'
+        '--site-config', path, '--core', '3.2.0', '--sxls', 'tlc:1.1.0'
       )
 
       expect(status.exitstatus).to be == 1

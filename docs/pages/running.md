@@ -57,6 +57,12 @@ Use a comma-separated `name:version` list to test with several SXLs:
 % bundle exec rsmp-validator run test/site --site-config config/sites/gem_tlc.yaml --sxls tlc:1.3.0,vms:1.0.0
 ```
 
+Both `config check` and `run` check the selected Core version against each SXL's minimum after applying overrides. For example, TLC 1.2.1 requires Core 3.2.0 or later. To test Core 3.1.5 with the bundled simulator, use `--core 3.1.5 --sxls tlc:1.0.15`.
+
+If the local supervisor cannot listen on its configured address, the validator reports the startup error before waiting for a site.
+
+A rejected connection can be retried until the timeout expires. If no attempt succeeds, the validator reports the last failure it received during that wait. Use `--log` to see each attempt.
+
 ### Running tests against a local RSMP site
 
 There are two ways to test against a local RSMP site:

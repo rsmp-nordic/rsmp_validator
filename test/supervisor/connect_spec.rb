@@ -1,36 +1,14 @@
 describe 'Supervisor' do
   describe 'Connection Sequence' do
-    def connection_collect_options(timeout, length)
-      {
-        timeout: timeout,
-        num: length,
-        ingoing: true,
-        outgoing: true
-      }
-    end
-
-    def prepare_and_wait_for_collector(supervisor_proxy)
-      supervisor_proxy.collector.wait!
-    end
-
-    def direction_and_type_pairs(messages)
-      messages.map { |message| [message.direction.to_s, message.type] }
-    end
-
-    def get_connection_message(core_version, length)
+    def get_connection_message(core_version, length, predicate: nil)
       timeout = RSMP::Validator.get_config('timeouts', 'ready')
-      got_messages = nil
-      with_supervisor(:isolated,
-                      'core_version' => core_version,
-                      'collect' => {
-                        **connection_collect_options(timeout, length)
-                      }) do |supervisor_proxy|
-        got_messages = prepare_and_wait_for_collector(supervisor_proxy)
+      collect = { timeout: timeout, num: length, ingoing: true, outgoing: true, predicate: predicate }
+      messages = nil
+      with_supervisor(:isolated, 'core_version' => core_version, 'collect' => collect) do |supervisor_proxy|
+        messages = supervisor_proxy.collector.wait!
         assert(supervisor_proxy.ready?, 'expected site proxy to be ready')
       end
-      direction_and_type_pairs(got_messages)
-    rescue Async::TimeoutError
-      raise "Did not collect #{length} messages within #{timeout}s"
+      messages.map { |message| [message.direction.to_s, message.type] }
     end
 
     def check_sequence_v311(core_version)
@@ -78,7 +56,8 @@ describe 'Supervisor' do
         %w[out AggregatedStatus],
         %w[in MessageAck]
       ]
-      got = get_connection_message version, expected.length
+      filter = RSMP::Validator::Helpers::Handshake.supervisor_sequence_filter
+      got = get_connection_message(version, expected.length, predicate: filter)
       expect(got).to eq(expected)
     end
 

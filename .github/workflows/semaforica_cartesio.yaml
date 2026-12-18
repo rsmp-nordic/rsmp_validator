@@ -18,7 +18,7 @@ jobs:
     runs-on: [ self-hosted, Linux, X64, cartesio ]
     strategy:
       matrix:
-        core: ['3.2.2', '3.2.1', '3.2.0', '3.1.5', '3.1.4', '3.1.3', '3.1.2']
+        core: ['3.2.2', '3.2.1', '3.2.0']
       fail-fast: false
 
     steps:
@@ -37,6 +37,12 @@ jobs:
 
     - name: Check out repository
       uses: actions/checkout@v6
+
+    - name: Isolate Ruby gems
+      shell: bash
+      run: |
+        echo "GEM_HOME=$RUNNER_TEMP/gems" >> "$GITHUB_ENV"
+        echo "GEM_PATH=$RUNNER_TEMP/gems" >> "$GITHUB_ENV"
 
     - name: Install Ruby and gems
       id: ruby_setup

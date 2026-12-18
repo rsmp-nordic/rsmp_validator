@@ -39,6 +39,12 @@ module RSMP
         self.node_log_settings = load_log_defaults('simulator/node_log').merge('stream' => @log_stream)
       end
 
+      def start_node(node)
+        task = node.start(parent: Async::Task.current)
+        wait_for_startup(node) if node.respond_to?(:wait_for_startup)
+        task
+      end
+
       # Called at sus startup: initializes the Async reactor and checks connectivity.
       def before_suite
         setup_reactor
@@ -77,6 +83,15 @@ module RSMP
       end
 
       private
+
+      def wait_for_startup(node)
+        result = node.wait_for_startup(timeout: config.dig('timeouts', 'connect'))
+        return if result.success?
+
+        raise RSMP::ConnectionError, result.failure.message, cause: result.failure.cause
+      ensure
+        node.stop unless result&.success?
+      end
 
       def current_tester
         mode == :site ? SiteTester.instance : SupervisorTester.instance

@@ -18,9 +18,11 @@ module RSMP
       def start
         return if @node
 
-        @node = build_node
+        node = build_node
         log("Starting auto #{node_type}")
-        @task = @node.start(parent: Async::Task.current)
+        @task = RSMP::Validator.start_node(node)
+        @node = node
+        @task
       end
 
       # Stop the auto node

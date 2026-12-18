@@ -22,6 +22,19 @@ module RSMP
           'out:MessageAck'
         ].freeze
 
+        # The site may send alarms while waiting for the initial AggregatedStatus reply.
+        def self.supervisor_sequence_filter
+          status_id = nil
+          lambda do |message|
+            if status_id
+              message.direction == :in && message.is_a?(RSMP::MessageAcking) && message.attribute('oMId') == status_id
+            else
+              status_id = message.m_id if message.direction == :out && message.is_a?(RSMP::AggregatedStatus)
+              true
+            end
+          end
+        end
+
         def get_connection_message(core_version, length)
           timeout = RSMP::Validator.get_config('timeouts', 'ready')
           got = nil

@@ -170,13 +170,21 @@ describe 'Validator config check' do
     end
   end
 
+  it 'reports the minimum Core version for an incompatible SXL override' do
+    path = File.join(VALIDATOR_CONFIG_DIR, 'supervisors/gem_supervisor.yaml')
+    result = invoke_cli('config', 'check', path, '--core', '3.2.2', '--sxls', 'tlc:1.3.0')
+
+    expect(result.status).to be == 1
+    expect(result.output).to be(:include?, 'TLC 1.3.0 requires Core 3.3.0 or later, but Core 3.2.2 was selected.')
+  end
+
   it 'applies version overrides to directory checks' do
     settings = YAML.load_file(File.join(VALIDATOR_CONFIG_DIR, 'sites/gem_tlc.yaml'))
     settings['timeouts'].delete('priority_completion')
     with_temp_config('site.yaml', YAML.dump(settings)) do |path|
       dir = File.dirname(path)
       older = invoke_cli('config', 'check', dir, '--core', '3.1.5', '--sxls', 'tlc:1.0.15')
-      newer = invoke_cli('config', 'check', dir, '--core', '3.1.5', '--sxls', 'tlc:1.1.0')
+      newer = invoke_cli('config', 'check', dir, '--core', '3.2.0', '--sxls', 'tlc:1.1.0')
 
       expect(older.status).to be(:zero?)
       expect(newer.status).to be == 1

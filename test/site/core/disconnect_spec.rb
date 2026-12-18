@@ -37,7 +37,7 @@ describe 'Site::Core' do
         site_proxy.with_watchdog_disabled do
           result = site_proxy.wait_for_state :disconnected, timeout: timeout
           assert(result.failure? && result.failure.code == :timeout,
-                 "Site disconnected unexpectedly: #{result.inspect}")
+                 "Site remains connected for #{timeout}s without watchdogs")
         end
       end
     end
