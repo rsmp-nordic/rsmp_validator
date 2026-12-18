@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/rsmp-nordic/rsmp.git
-  revision: b71ec46c258bdeda66e3667fc2c84c723eb1e6e8
-  branch: quality-02-sessions
+  revision: bc077a58a24c16bd706f190c7df6aed6f06a61f3
+  branch: quality-03-replay
   specs:
     rsmp (0.55.0)
       async (~> 2.45)
@@ -11,6 +11,7 @@ GIT
       json_schemer (~> 2.5)
       logger (~> 1.7)
       ostruct (~> 0.6)
+      sqlite3 (~> 2.0)
       thor (~> 1.5)
 
 PATH
@@ -86,7 +87,9 @@ GEM
       ast (~> 2.4.1)
       racc
     prism (2.3.0)
+    prism (2.3.0-arm64-darwin)
     prism (2.3.0-x86_64-darwin)
+    prism (2.3.0-x86_64-linux-gnu)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
@@ -110,6 +113,9 @@ GEM
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
     simpleidn (0.3.0)
+    sqlite3 (2.10.2-arm64-darwin)
+    sqlite3 (2.10.2-x86_64-darwin)
+    sqlite3 (2.10.2-x86_64-linux-gnu)
     sus (0.38.0)
     sus-fixtures-async (0.2.0)
       async
@@ -123,8 +129,10 @@ GEM
     uri (1.1.4)
 
 PLATFORMS
+  arm64-darwin
   ruby
   x86_64-darwin-22
+  x86_64-linux
 
 DEPENDENCIES
   activesupport
@@ -167,7 +175,9 @@ CHECKSUMS
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
+  prism (2.3.0-arm64-darwin) sha256=eb3e9d3553ab777df9551da6f98490b5235f3823ad42dc8704a58c007bd32c04
   prism (2.3.0-x86_64-darwin) sha256=0d4c420f30979e0f4596f154627b8b869df1e0a01676887059185c227463ab78
+  prism (2.3.0-x86_64-linux-gnu) sha256=c8773b11d91c60c8dd93d5933fe964cea754b0450dfa968456fa559bb8653839
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
@@ -179,6 +189,9 @@ CHECKSUMS
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   simpleidn (0.3.0) sha256=12ca730bed2f3db04d11e9bfd1bca3e11fb37f55b21eb2e9793fb5814bf54d03
+  sqlite3 (2.10.2-arm64-darwin) sha256=5b0d235ea037e6dcd1b8387a19d73be571917db9f93044d35741cf933a21a37d
+  sqlite3 (2.10.2-x86_64-darwin) sha256=fd2c67b49d313031af112e172c83ab321681a2b4996bf882eefac50be7bea08f
+  sqlite3 (2.10.2-x86_64-linux-gnu) sha256=ca92731ab464df9cae503fa1a439a549e2724f6953c8c05a7769b59366e38f15
   sus (0.38.0) sha256=3223c8ef71ca0718138fe2011b510ad912abf227f75ea23589685a3e6867ca3f
   sus-fixtures-async (0.2.0) sha256=8c2b20b87f62da8cf0ce3efce3f9435370069371cd75ac23cdc7936f6402f9b7
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
