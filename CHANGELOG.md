@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- exclude incompatible Core and TLC versions from CI matrices
 - report the last connection or handshake failure when retries time out
 - reject incompatible Core and SXL versions before connecting
 - use TLC 1.0.15 for the Core 3.1.5 Docker smoke test
