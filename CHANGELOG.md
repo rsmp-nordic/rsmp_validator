@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- clarify the assertion message when a site stays connected without watchdogs
+
 ## 0.4.0
 - validate test configurations against the selected Core and SXL versions before connecting, and report missing settings by name
 - extend `config check` to accept multiple files and directories, and check bundled device configurations in CI
