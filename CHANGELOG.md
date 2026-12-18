@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- report local supervisor startup errors before waiting for a peer
 - exclude incompatible Core and TLC versions from CI matrices
 - report the last connection or handshake failure when retries time out
 - reject incompatible Core and SXL versions before connecting

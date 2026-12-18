@@ -53,6 +53,43 @@ describe RSMP::Validator::Tester do
     RSMP::Event.new(type: type, source: proxy, failure: failure)
   end
 
+  it 'reports a local listener failure without waiting for a site' do
+    error = Errno::EADDRINUSE.new
+    message = 'Cannot start supervisor on 127.0.0.1:12111. Address already in use.'
+    startup = RSMP::Result.failure(:listen_failed, message: message, cause: error)
+    node = RSMP::Supervisor.new(log_settings: { 'active' => false })
+    node.define_singleton_method(:start) { |parent:| parent.async { startup } }
+    node.define_singleton_method(:wait_for_startup) { |**| startup }
+    site = RSMP::Validator::SiteTester.new
+    site.define_singleton_method(:build_node) { |_| node }
+
+    Sync do
+      expect { site.connected { raise 'Unexpected connection' } }.to raise_exception(
+        RSMP::ConnectionError, message: be == message
+      )
+    end
+  end
+
+  it 'returns the auto supervisor task after startup and stops a timed-out listener' do
+    auto = RSMP::Validator::AutoSupervisor.new
+    auto.define_singleton_method(:log) { |*| nil }
+    node = Object.new
+    node.define_singleton_method(:start) { |parent:| @task = parent.async(&:sleep) }
+    node.define_singleton_method(:stop) { @task.cancel }
+    node.define_singleton_method(:task) { @task }
+    results = [RSMP::Result.failure(:timeout), RSMP::Result.success]
+    node.define_singleton_method(:wait_for_startup) { |**| results.shift }
+    auto.define_singleton_method(:build_node) { node }
+
+    Sync do
+      expect { auto.start }.to raise_exception(RSMP::ConnectionError)
+      expect(node.task).to be(:cancelled?)
+      expect(auto.start).to be(:equal?, node.task)
+    ensure
+      auto.stop
+    end
+  end
+
   it 'reports the latest rejection when the site keeps retrying' do
     first = rejection('Unknown site', type: :connection_rejected)
     last = rejection('Rejected Version: unsupported SXL')

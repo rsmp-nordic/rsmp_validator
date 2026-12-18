@@ -97,9 +97,10 @@ module RSMP
       def start(options = {})
         return if @node
 
-        @node = build_node options
-        @node.add_event_receiver(self)
-        @node_task = @node.start(parent: Async::Task.current)
+        node = build_node(options)
+        node.add_event_receiver(self)
+        @node_task = RSMP::Validator.start_node(node)
+        @node = node
       end
 
       # Wait until communication has been established, and handshake completed.
