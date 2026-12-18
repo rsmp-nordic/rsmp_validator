@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- check for emergency stage zero only where TLC defines it for inactive routes
 - allow alarms before the supervisor acknowledges the initial aggregated status in Core 3.1.4–3.2.2
 - omit `aTs` from alarm acknowledgement requests
 - report unexpected terminal signal priority states immediately instead of waiting for a timeout
